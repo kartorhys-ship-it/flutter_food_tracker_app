@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/link.dart';
 import 'package:uuid/uuid.dart';
 
 import 'food_entry.dart';
@@ -10,34 +11,29 @@ const tomato = Color(0xfff44336);
 const green = Color(0xff4caf50);
 
 class FoodMark extends StatelessWidget {
-  const FoodMark({super.key});
+  const FoodMark({super.key, this.size = 124});
+
+  final double size;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    image: true,
-    label: 'Food Tracker',
-    child: const ExcludeSemantics(
-      child: SizedBox(
-        width: 144,
-        height: 142,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned(
-              top: 1,
-              child: Text('🥤', style: TextStyle(fontSize: 70)),
-            ),
-            Positioned(
-              bottom: 10,
-              left: 4,
-              child: Text('🍔', style: TextStyle(fontSize: 64)),
-            ),
-            Positioned(
-              bottom: 8,
-              right: 4,
-              child: Text('🍟', style: TextStyle(fontSize: 59)),
-            ),
-          ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 9),
+    child: Image.asset(
+      'assets/images/food_mark.png',
+      width: size,
+      height: size,
+      semanticLabel: 'Food Tracker',
+      errorBuilder: (context, error, stackTrace) => Image.network(
+        'https://cdn-icons-png.flaticon.com/512/1037/1037762.png',
+        width: size,
+        height: size,
+        semanticLabel: 'Food Tracker',
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+        errorBuilder: (context, error, stackTrace) => Image.asset(
+          'assets/splash/1f354.png',
+          width: size,
+          height: size,
+          semanticLabel: 'Food Tracker',
         ),
       ),
     ),
@@ -84,76 +80,141 @@ class _TrackerListState extends State<TrackerList> {
     await refresh();
   }
 
+  void showInfo() {
+    showAboutDialog(
+      context: context,
+      applicationName: 'Food Tracker',
+      children: [
+        if (widget.demo)
+          const Text('โหมดทดลอง · ข้อมูลจะหายเมื่อปิดหรือรีเฟรชแอป'),
+        Link(
+          uri: Uri.parse('https://www.flaticon.com/free-icon/burger_1037762'),
+          target: LinkTarget.blank,
+          builder: (context, followLink) => TextButton(
+            onPressed: followLink,
+            child: const Text('Icon by Smashicons on Flaticon'),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Food Tracker')),
-    floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-    floatingActionButton: FloatingActionButton.small(
-      onPressed: openForm,
-      tooltip: 'เพิ่มรายการ',
-      backgroundColor: tomato,
-      foregroundColor: Colors.white,
-      child: const Icon(Icons.add),
+    appBar: AppBar(
+      title: const Text('Food Tracker'),
+      actions: [
+        IconButton(
+          onPressed: showInfo,
+          tooltip: 'เกี่ยวกับ Food Tracker',
+          icon: const Icon(Icons.info_outline, size: 19),
+        ),
+      ],
     ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: FutureBuilder<List<FoodEntry>>(
-          future: entries,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(
-                child: TextButton(
-                  onPressed: refresh,
-                  child: const Text('โหลดข้อมูลไม่สำเร็จ ลองอีกครั้ง'),
-                ),
-              );
-            }
-            final foods = snapshot.data!;
-            return RefreshIndicator(
-              onRefresh: refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 80),
-                children: [
-                  const Center(child: FoodMark()),
-                  if (widget.demo)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        'โหมดทดลอง · ข้อมูลจะหายเมื่อปิดแอป',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  for (final (index, food) in foods.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 7),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        tileColor: index.isEven
-                            ? const Color(0xffe8f5e9)
-                            : const Color(0xfff4f1f4),
-                        leading: _Photo(url: food.photoUrl, size: 48),
-                        title: Text('กิน ${food.name}'),
-                        subtitle: Text(
-                          'วันที่ ${dateLabel(food.date)} มื้อ ${food.meal.label}',
-                        ),
-                        trailing: const Icon(
-                          Icons.chevron_right,
-                          color: tomato,
-                        ),
-                        onTap: () => openForm(food),
-                      ),
-                    ),
-                ],
+    floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    floatingActionButton: SizedBox.square(
+      dimension: 50,
+      child: FloatingActionButton(
+        onPressed: openForm,
+        tooltip: 'เพิ่มรายการ',
+        backgroundColor: tomato,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: const Icon(Icons.add),
+      ),
+    ),
+    body: SafeArea(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 24, bottom: 7),
+                child: FoodMark(size: 138),
               ),
-            );
-          },
+              Expanded(
+                child: FutureBuilder<List<FoodEntry>>(
+                  future: entries,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: TextButton(
+                          onPressed: refresh,
+                          child: const Text('โหลดข้อมูลไม่สำเร็จ ลองอีกครั้ง'),
+                        ),
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    final foods = snapshot.data!;
+                    return RefreshIndicator(
+                      onRefresh: refresh,
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          if (foods.isEmpty)
+                            const SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12),
+                                child: ColoredBox(color: Color(0xfff2f2f2)),
+                              ),
+                            )
+                          else
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(16, 5, 16, 76),
+                              sliver: SliverList.separated(
+                                itemCount: foods.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 8),
+                                itemBuilder: (context, index) {
+                                  final food = foods[index];
+                                  return ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    visualDensity: VisualDensity.compact,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    tileColor: index.isEven
+                                        ? const Color(0xffe8f5e9)
+                                        : const Color(0xfff4f2f3),
+                                    leading: _Photo(
+                                      url: food.photoUrl,
+                                      size: 48,
+                                    ),
+                                    title: Text(
+                                      'กิน ${food.name}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 14),
+                                    ),
+                                    subtitle: Text(
+                                      'วันที่ ${dateLabel(food.date)} มื้อ ${food.meal.label}',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                    trailing: const Icon(
+                                      Icons.chevron_right,
+                                      color: tomato,
+                                    ),
+                                    onTap: () => openForm(food),
+                                  );
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     ),

@@ -20,3 +20,9 @@
 - FT-05: live Supabase and camera checks require a configured backend and an Android device.
 - FT-06: served the web build on loopback and checked the empty list, add form, populated list and edit form in a browser at 1280 × 720. Saved ข้าวผัด for กลางวัน with price 120.50 and 2 people and confirmed the list and edit form showed the saved details. The food mark uses emoji artwork and the demo includes a session notice. The 360 × 640 layout was exercised in widget tests.
 - flutter build apk --debug --no-pub: passed. The attached Android device was offline, so on-device launch and camera checks remain open.
+
+## Updated UI and hosted backend verification
+
+- Widget tests at 360 × 640 cover the six Splash images, the empty list, add/edit/delete, validation, and reset. Flutter analysis and all three widget tests passed after the UI changes.
+- Browser preview: visually verified the Splash illustrations and the empty and populated list layouts.
+- Supabase-connected web build: saved a test burger entry with a PNG, reloaded the app, and observed both the row and its photo again. A Dashboard query confirmed the row in food_tracker_tb and the corresponding object in food_tracker_bk. The Android camera and hosted photo replacement/deletion checks remain open.

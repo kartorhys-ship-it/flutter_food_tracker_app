@@ -49,3 +49,6 @@ app.*.map.json
 
 # Local Supabase configuration
 supabase.local.json
+
+# Optional local copy of the credited Splash and list illustration
+/assets/images/food_mark.png

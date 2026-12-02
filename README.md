@@ -38,3 +38,9 @@ flutter build apk --debug
 `lib/main.dart` configures the app and splash. `lib/src/` contains the entry model, repository and tracker screens. `supabase/` holds the backend schema and policies.
 
 [Assignment mockup](https://www.figma.com/design/ctA0yLFaSewWh9QACVrXZj/Project---flutter_food_tracker_app) · [Project workflow](workflow/CONTEXT.md)
+
+Food illustration designed by [Smashicons on Flaticon](https://www.flaticon.com/free-icon/burger_1037762).
+
+Splash emoji graphics by [Twitter Twemoji contributors](https://github.com/twitter/twemoji), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The app loads the credited illustration from Flaticon. For offline use, see [local illustration setup](assets/images/README.md).

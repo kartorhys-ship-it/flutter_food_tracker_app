@@ -118,7 +118,32 @@ class _SplashState extends State<_Splash> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 4),
+            ExcludeSemantics(
+              child: Row(
+                key: const ValueKey('splash-food-emoji'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final code in const [
+                    '1f354',
+                    '1f35f',
+                    '1f32d',
+                    '1f37f',
+                    '1f368',
+                    '1f9c1',
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: Image.asset(
+                        'assets/splash/$code.png',
+                        width: 28,
+                        height: 28,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             if (failed) ...[
               const Text(
                 'เชื่อมต่อ Supabase ไม่สำเร็จ',

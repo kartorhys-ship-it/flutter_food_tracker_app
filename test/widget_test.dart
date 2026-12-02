@@ -8,6 +8,13 @@ Future<void> openList(WidgetTester tester) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(const MyApp());
+  expect(
+    find.descendant(
+      of: find.byKey(const ValueKey('splash-food-emoji')),
+      matching: find.byType(Image),
+    ),
+    findsNWidgets(6),
+  );
   await tester.pump(const Duration(seconds: 2));
   await tester.pumpAndSettle();
 }
@@ -27,7 +34,9 @@ Future<void> tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('FT-01 splash opens an empty list', (tester) async {
+  testWidgets('FT-01 splash shows the food emoji and opens an empty list', (
+    tester,
+  ) async {
     await openList(tester);
     expect(find.byTooltip('เพิ่มรายการ'), findsOneWidget);
     expect(find.text('Food Tracker'), findsOneWidget);
