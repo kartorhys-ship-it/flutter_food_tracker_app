@@ -1,11 +1,11 @@
 {
-    "name": "flutter_food_tracker_app",
-    "short_name": "flutter_food_tracker_app",
+    "name": "Food Tracker",
+    "short_name": "Food Tracker",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F44336",
+    "theme_color": "#F44336",
+    "description": "Track meals, dates and food photos.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
