@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:js_interop';
 
-import '../lib/src/food_form_rules.dart';
+import 'package:flutter_food_tracker_app/src/food_form_rules.dart';
 
 @JS('foodTrackerEvaluateRule')
 external set evaluateRule(JSFunction callback);
