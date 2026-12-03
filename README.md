@@ -17,7 +17,7 @@ The demo opens without a backend. It keeps entries in memory for the current app
 
 1. Create an empty Supabase project and enable anonymous sign-ins in Authentication settings.
 2. Run [the migration](supabase/migrations/20261202000000_food_tracker.sql) in the SQL Editor. It creates the entries table, photo bucket and ownership policies.
-3. Copy `supabase.example.json` to `supabase.local.json`. Fill in the project URL and publishable or legacy anon key.
+3. Copy `supabase.example.json` to `supabase.local.json`. Fill in the project URL and publishable or legacy anon key. Use the `SUPABASE_ANON_KEY` field for either client key. The app does not need the database password.
 4. Run `flutter run -d chrome --dart-define-from-file=supabase.local.json`, or use your Android device ID in place of `chrome`. Include the same flag in builds that need Supabase.
 
 Entries belong to the current anonymous session. Clearing site data or uninstalling the app can make old entries inaccessible. The bucket follows the public-read example in the board. Anyone with a photo URL can view that photo.
@@ -30,10 +30,30 @@ Tap **+** to add an entry. For example, enter ข้าวผัด, กลา�
 
 ```sh
 flutter analyze
-flutter test
+flutter test --reporter expanded
 flutter build web
 flutter build apk --debug
 ```
+
+| Check | Recorded result |
+| --- | --- |
+| Flutter analysis | No issues reported |
+| Widget tests | Four passed, covering Splash, add/edit/delete, cancel, and form validation |
+| Hosted Supabase | Verified saving and reloading a meal with a photo in the browser. An opt-in test also passed photo replacement and deletion against Supabase Storage |
+| Web | Build passed and the main flow was exercised in a browser |
+| Android | Debug APK build passed. Launch and camera on a device are pending |
+
+### Run the hosted Supabase test
+
+Configure `supabase.local.json` as above. Use a test project where the anonymous client is allowed to create test records. The test creates one isolated meal and two test images and verifies their cleanup. The default test run skips this check.
+
+```powershell
+$env:FOOD_TRACKER_HOSTED_CHECK = '1'
+flutter test test/supabase_hosted_test.dart --reporter expanded
+Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
+```
+
+[Detailed verification results and remaining checks](workflow/03-verification/results.md)
 
 `lib/main.dart` configures the app and splash. `lib/src/` contains the entry model, repository and tracker screens. `supabase/` holds the backend schema and policies.
 
