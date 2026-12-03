@@ -161,6 +161,8 @@ flutter test test/food_form_rules_test.dart --reporter expanded
 
 ### Component verification dashboard
 
+[Open the live test dashboard](https://kartorhys-ship-it.github.io/flutter_food_tracker_app/dashboard/) to inspect recent runs, individual check statuses, and the source files at each tested commit.
+
 [![Flutter verification on main](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml/badge.svg?branch=main)](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml)
 
 | Component | What the check proves | Source | Tests and evidence |

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Live GitHub Actions results for the Flutter Food Tracker project.">
+  <title>Food Tracker · Test dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap brand">
+      <a href="https://github.com/kartorhys-ship-it/flutter_food_tracker_app">Food Tracker</a>
+      <a href="https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml">GitHub Actions</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Test dashboard</h1>
+        <p>Verification results from GitHub Actions on <code>main</code>.</p>
+      </div>
+      <button id="refresh" type="button">Refresh results</button>
+    </div>
+    <p id="message" role="status" aria-live="polite">Loading GitHub Actions results…</p>
+    <noscript>Enable JavaScript or open GitHub Actions to view the results.</noscript>
+    <section id="run-panel" class="panel" hidden aria-labelledby="run-title">
+      <div class="run-heading">
+        <div><h2 id="run-title">Selected run</h2><p id="run-meta"></p></div>
+        <span id="run-status" class="status"></span>
+      </div>
+      <div class="run-links">
+        <a id="run-link">Workflow run</a>
+        <a id="commit-link">Tested commit</a>
+        <a id="job-link" hidden>Job log</a>
+      </div>
+      <div id="checks" class="checks"></div>
+    </section>
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Recent runs</h2>
+      <ol id="runs"></ol>
+    </section>
+    <footer>Hosted Supabase checks run separately. <a href="https://github.com/kartorhys-ship-it/flutter_food_tracker_app/blob/main/workflow/03-verification/results.md#follow-up-verification">See hosted verification evidence</a>.</footer>
+  </main>
+</body>
+</html>
