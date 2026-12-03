@@ -4,6 +4,8 @@ Log meals with their date, price in baht, number of people, and an optional phot
 
 Assignment 09 · [Figma mockup](https://www.figma.com/design/ctA0yLFaSewWh9QACVrXZj/Project---flutter_food_tracker_app)
 
+[Run Flutter locally](#try-the-web-demo) · [Try the live Dart rules](https://kartorhys-ship-it.github.io/flutter_food_tracker_app/dashboard/#live-rules) · [Inspect test evidence](#verification)
+
 ## App preview
 
 Web demo · Splash → saved meal → edit form
@@ -42,7 +44,7 @@ Start an emulator or connect a phone. Run `flutter devices` to find its ID, then
 
 ## Flutter LEGO Architecture
 
-The app composes small Flutter components with distinct responsibilities. The list passes a `FoodRepository` to the form, so the same UI works with the in-memory demo repository and the live Supabase repository. The form handles input and validation, and the repository handles persistence and photo storage.
+The same Flutter form handles Add and Edit. It collects input and shows feedback from pure Dart rules. A `FoodRepository` handles saving entries and photos, so the demo and Supabase builds use the same screens.
 
 ```mermaid
 flowchart LR
@@ -59,6 +61,7 @@ flowchart LR
 
 | Showcase | How it works in this app |
 | --- | --- |
+| Shared Dart rules | The form uses the same functions to validate and save names, prices, and people counts. The browser playground executes those functions with custom inputs or 11 boundary cases. [Dart source](lib/src/food_form_rules.dart) · [Live playground](https://kartorhys-ship-it.github.io/flutter_food_tracker_app/dashboard/#live-rules) |
 | One form for Add and Edit | The list supplies `original` when an existing row is opened. The form pre-fills that entry and exposes Save Changes and Delete. Opening it from **+** gives the same form blank defaults and an action to clear it. [TrackerList and FoodForm](lib/src/tracker_screens.dart) |
 | Two data sources for the same screens | When configured, the app signs in to Supabase anonymously and supplies the hosted repository. The demo supplies an in-memory repository. Both implement list, save, and delete through `FoodRepository`. Widget tests exercise the demo screens, while the hosted test exercises the real database and bucket. [App setup](lib/main.dart) · [Repository implementations](lib/src/food_repository.dart) |
 | Shared presentation and typed values | `FoodMark` appears on the Splash and list. `FoodEntry` groups the name, meal, price, people count, date, and photo URL. `Meal` carries the four labels written to Supabase. [Shared UI](lib/src/tracker_screens.dart) · [Entry model](lib/src/food_entry.dart) |
@@ -95,6 +98,10 @@ flutter_food_tracker_app/
 │   ├── food_form_rules_test.dart
 │   ├── widget_test.dart
 │   └── supabase_hosted_test.dart
+├── tool/
+│   └── food_rules_browser.dart
+├── docs/
+│   └── dashboard/
 ├── assets/
 ├── android/
 ├── web/
@@ -159,13 +166,11 @@ flutter test test/food_form_rules_test.dart --reporter expanded
 | Web | Build passed and the main flow was exercised in a browser |
 | Android | Debug APK build passed. Launch and camera on a device are pending |
 
-### Component verification dashboard
+### Live Dart playground and CI dashboard
 
-[Run the Dart form rules in your browser](https://kartorhys-ship-it.github.io/flutter_food_tracker_app/dashboard/#live-rules). Enter a price, people count, or name, or run the preset boundary cases to compare expected and actual values. The playground compiles the same [Dart rules](lib/src/food_form_rules.dart) used by Flutter through a small [browser entry point](tool/food_rules_browser.dart).
+[Run the Dart form rules in your browser](https://kartorhys-ship-it.github.io/flutter_food_tracker_app/dashboard/#live-rules). Choose a rule and enter your own value, or select **Run boundary cases** to compare expected and actual values for 11 cases. The playground compiles the same [Dart rules](lib/src/food_form_rules.dart) used by Flutter through a small [browser entry point](tool/food_rules_browser.dart).
 
-After changing a form rule, rebuild the playground bundle with `dart compile js -O2 --no-source-maps tool/food_rules_browser.dart -o docs/dashboard/food-rules.dart.js`. CI checks that the published bundle matches the Dart source.
-
-The same page also shows recent GitHub Actions runs and links each check to the source at its tested commit.
+Below the playground, the dashboard shows recent GitHub Actions runs. Select a run to inspect check status, the tested commit, and the job log.
 
 [![Flutter verification on main](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml/badge.svg?branch=main)](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml)
 
@@ -176,11 +181,11 @@ The same page also shows recent GitHub Actions runs and links each check to the 
 | Food form and list · FT-01–FT-04 | Open the list, save and edit a meal, show validation feedback, clear the form, and confirm or dismiss deletion. | [Flutter screens](lib/src/tracker_screens.dart) | [Widget tests](test/widget_test.dart) |
 | Hosted data and photos · FT-04, FT-05 | Replace a photo and remove the old object. Delete both the row and remaining photo. | [Supabase repository](lib/src/food_repository.dart) | [Opt-in hosted test](test/supabase_hosted_test.dart) · [Recorded result](workflow/03-verification/results.md#follow-up-verification) |
 
-The badge reflects the automated analysis, unit tests, and widget tests. Hosted Supabase runs separately.
+The badge reflects static analysis, unit tests, widget tests, and the check that the published browser bundle matches the Dart source. Hosted Supabase runs separately.
 
 ### Evidence
 
-- **GitHub Actions** passed static analysis, six unit tests, and four widget tests on [commit `1291cd3`](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/1291cd31d0add2bc42fb68eeff9fe0e7798a20ec). The job log shows the Flutter version and test output. [GitHub Actions run #2](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47141997717)
+- **GitHub Actions** passed static analysis, six unit tests, four widget tests, and the browser-bundle check on `6158a2a`. The previous run stopped at an import lint, before the test steps. The next commit corrected it. [Passing run #4](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47150559657) · [Earlier run #3](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47150112216)
 - **Hosted Supabase** passed a separate integration test. Replacing a photo removed the old object, and deleting the meal removed the row and its remaining photo. [Recorded hosted test output](workflow/03-verification/results.md#follow-up-verification)
 - **TDD history** links the [scaffold commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/25dcd11) and [implementation commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/4cdfeac). The initial Red failure is documented as a local run. [Recorded Red and Green results](workflow/03-verification/results.md#tdd-results)
 
@@ -201,6 +206,14 @@ Configure `supabase.local.json` as above. The hosted test creates an isolated me
 $env:FOOD_TRACKER_HOSTED_CHECK = '1'
 flutter test test/supabase_hosted_test.dart --reporter expanded
 Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
+```
+
+### Rebuild the browser playground
+
+After changing the Dart rules or the browser entry point, regenerate the bundle from the project root and commit the updated `food-rules.dart.js` alongside the source change.
+
+```sh
+dart compile js -O2 --no-source-maps tool/food_rules_browser.dart -o docs/dashboard/food-rules.dart.js
 ```
 
 [Verification evidence, linked tests, and remaining checks](workflow/03-verification/results.md)
