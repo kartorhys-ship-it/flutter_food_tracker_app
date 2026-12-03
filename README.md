@@ -59,19 +59,37 @@ Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
 
 ## Interpretable Context Methodology (ICM)
 
-The [workflow index](workflow/CONTEXT.md) links the assignment requirements, implementation decisions, and verification evidence. Each stage has a `CONTEXT.md` entry point.
+Start at the [workflow index](workflow/CONTEXT.md). Read stages 01–03 in order to follow a requirement through implementation and verification. The tree highlights the project files and directories used along that path.
 
 ```text
-workflow/
-├── CONTEXT.md
-├── 01-requirements/
+flutter_food_tracker_app/
+├── README.md
+├── workflow/
 │   ├── CONTEXT.md
-│   └── requirements.md
-├── 02-implementation/
-│   └── CONTEXT.md
-└── 03-verification/
-    ├── CONTEXT.md
-    └── results.md
+│   ├── 01-requirements/
+│   │   ├── CONTEXT.md
+│   │   └── requirements.md
+│   ├── 02-implementation/
+│   │   └── CONTEXT.md
+│   └── 03-verification/
+│       ├── CONTEXT.md
+│       └── results.md
+├── lib/
+│   ├── main.dart
+│   └── src/
+│       ├── food_entry.dart
+│       ├── food_repository.dart
+│       └── tracker_screens.dart
+├── supabase/
+│   └── migrations/
+├── test/
+│   ├── widget_test.dart
+│   └── supabase_hosted_test.dart
+├── assets/
+├── android/
+├── web/
+├── pubspec.yaml
+└── supabase.example.json
 ```
 
 | Stage | What it records |
