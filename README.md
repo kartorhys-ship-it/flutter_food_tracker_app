@@ -52,6 +52,12 @@ Start an emulator or connect a phone. Run `flutter devices` to find its ID, then
 | Web | Build passed and the main flow was exercised in a browser |
 | Android | Debug APK build passed. Launch and camera on a device are pending |
 
+### Evidence
+
+- **GitHub Actions** passed static analysis and the four widget tests on [commit `525b922`](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/525b922127df13a7c12e7b98c99719f2a43d15b2). The job log shows the Flutter version and test output. [GitHub Actions run #1](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47138968243)
+- **Hosted Supabase** passed a separate integration test. Replacing a photo removed the old object, and deleting the meal removed the row and its remaining photo. [Recorded hosted test output](workflow/03-verification/results.md#follow-up-verification)
+- **TDD history** links the [scaffold commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/25dcd11) and [implementation commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/4cdfeac). The initial Red failure is documented as a local run. [Recorded Red and Green results](workflow/03-verification/results.md#tdd-results)
+
 To reproduce the local checks from the project root:
 
 ```sh
