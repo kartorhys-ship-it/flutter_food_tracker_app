@@ -6,6 +6,8 @@
   <meta name="description" content="Live GitHub Actions results for the Flutter Food Tracker project.">
   <title>Food Tracker · Test dashboard</title>
   <link rel="stylesheet" href="dashboard.css">
+  <script defer src="food-rules.dart.js"></script>
+  <script type="module" src="live-rules.js"></script>
   <script type="module" src="dashboard.js"></script>
 </head>
 <body>
@@ -19,10 +21,37 @@
     <div class="intro">
       <div>
         <h1>Test dashboard</h1>
-        <p>Verification results from GitHub Actions on <code>main</code>.</p>
+        <p>Run Flutter form rules in the browser and inspect recent CI results.</p>
       </div>
       <button id="refresh" type="button">Refresh results</button>
     </div>
+    <section id="live-rules" class="panel live-rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Run the Dart form rules</h2>
+      <p>This playground executes the same Dart functions that validate meal entries in Flutter. <a href="https://github.com/kartorhys-ship-it/flutter_food_tracker_app/blob/main/lib/src/food_form_rules.dart">Form rules source</a></p>
+      <form id="rule-form" class="rule-form">
+        <label>Rule
+          <select name="rule">
+            <option value="price">Price in baht</option>
+            <option value="people">Number of people</option>
+            <option value="name">Food name</option>
+          </select>
+        </label>
+        <label>Input <input name="input" value="0" autocomplete="off"></label>
+        <button type="submit">Run rule</button>
+        <output id="rule-result" class="status" aria-live="polite">Ready</output>
+      </form>
+      <div class="suite-heading">
+        <button type="button" id="run-boundaries">Run boundary cases</button>
+        <p id="boundary-summary" role="status"></p>
+      </div>
+      <div class="table-scroll">
+        <table id="boundary-results" hidden>
+          <thead><tr><th>Rule</th><th>Input</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <h2 class="ci-heading">GitHub Actions results</h2>
     <p id="message" role="status" aria-live="polite">Loading GitHub Actions results…</p>
     <noscript>Enable JavaScript or open GitHub Actions to view the results.</noscript>
     <section id="run-panel" class="panel" hidden aria-labelledby="run-title">

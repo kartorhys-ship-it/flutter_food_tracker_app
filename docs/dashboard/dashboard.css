@@ -49,3 +49,26 @@ footer { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--mute
   .intro { align-items: flex-start; flex-direction: column; }
   .checks { grid-template-columns: 1fr; }
 }
+.live-rules { margin-top: 1.25rem; }
+.rule-form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.rule-form label { display: grid; gap: .3rem; }
+.rule-form input, .rule-form select, .rule-form button, #run-boundaries {
+  font: inherit;
+  min-height: 2.6rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--surface);
+  color: inherit;
+}
+.rule-form button, #run-boundaries { border-color: #174e89; color: #174e89; font-weight: 650; }
+.rule-form input { width: min(12rem, 100%); }
+#rule-result { align-self: center; white-space: normal; overflow-wrap: anywhere; }
+.suite-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.suite-heading p { margin: 0; }
+.table-scroll { overflow-x: auto; }
+#boundary-results { margin-top: .8rem; width: 100%; border-collapse: collapse; text-align: left; }
+#boundary-results :is(td, th) { border-bottom: 1px solid var(--line); padding: .45rem; }
+#boundary-results [data-result="success"] { color: #135a39; }
+#boundary-results [data-result="failure"] { color: #971e15; }
+.ci-heading { margin-top: 2rem; }

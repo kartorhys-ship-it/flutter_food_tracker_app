@@ -39,3 +39,7 @@ jobs:
         run: flutter test --no-pub --reporter expanded test/food_form_rules_test.dart
       - name: Run widget tests
         run: flutter test --no-pub --reporter expanded test/widget_test.dart
+      - name: Check the browser build uses the current Dart rules
+        run: |
+          dart compile js -O2 --no-source-maps tool/food_rules_browser.dart -o "$RUNNER_TEMP/food-rules.dart.js"
+          cmp "$RUNNER_TEMP/food-rules.dart.js" docs/dashboard/food-rules.dart.js
