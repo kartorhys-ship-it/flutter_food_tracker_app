@@ -2,19 +2,13 @@
 
 Assignment 09 for `flutter_food_tracker_app`. Record what you ate, the meal, price in baht, number of people and date. Each entry can include a photo.
 
-## Review the app
+## App preview
 
 Web demo screenshots with a sample meal.
 
 | Splash | Food list | Edit meal |
 | --- | --- | --- |
 | <img src="docs/screenshots/splash.jpg" width="220" alt="Red Food Tracker Splash with the food logo and six food icons"> | <img src="docs/screenshots/food-list.jpg" width="220" alt="Food Tracker list showing the saved fried rice lunch and add button"> | <img src="docs/screenshots/edit-food.jpg" width="220" alt="Edit form showing the saved meal, price, people count, date, and save and delete actions"> |
-
-1. [Run the web demo](#run-the-app). The Splash opens the food list.
-2. Tap **+** and enter **ข้าวผัด**, select **กลางวัน**, enter **120.50** baht and **2** people, and pick a date. Tap **บันทึก**.
-3. Tap the saved row. Confirm the values are displayed, then try updating the meal or deleting it.
-
-To check that records and photos survive a reload, [connect Supabase](#connect-supabase) before adding the sample meal. Demo mode clears its data on refresh.
 
 ## Run the app
 
@@ -38,7 +32,13 @@ Entries belong to the current anonymous session. Clearing site data or uninstall
 
 ## Use Food Tracker
 
-Tap **+** to add an entry. For example, enter ข้าวผัด, กลางวัน, ฿120.50, 2 people and a date, then tap **บันทึก**. The list shows the name, date and meal. Tap the photo area to use the Android camera or choose an image on web. Tap an entry to edit or delete it. On the add screen **ยกเลิก** clears the form.
+1. [Run the web demo](#run-the-app). The Splash opens the food list.
+2. Tap **+**, enter **ข้าวผัด**, select **กลางวัน**, enter **120.50** baht and **2** people, then pick a date. Tap **บันทึก**.
+3. Open the saved row to check the values, update the meal, or delete it.
+
+Photos are optional. Tap the photo area to use the camera on Android or choose a file on web. On the Add screen, **ยกเลิก** clears the form.
+
+To keep entries and photos after reloading, [connect Supabase](#connect-supabase) before adding the sample meal. Demo mode clears its data on refresh.
 
 ## Verify and build
 
