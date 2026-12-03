@@ -9,7 +9,7 @@
 
 - flutter test --no-pub --reporter expanded: FT-01 expected the add control and found none. FT-02, FT-03 and FT-04 could not enter the missing add flow. Three tests failed on the scaffold.
 
-## Green and build checks
+## Initial Green and build checks
 
 - Flutter 3.47.0, Dart 3.13.0, Windows host.
 - Scaffold `flutter pub get --offline` and `flutter analyze --no-pub` passed. The scaffold-phase test invocation picked up the new tests and provided the same missing-control failures as Red.
@@ -17,7 +17,7 @@
 - `flutter analyze --no-pub`: no issues found.
 - `flutter test --no-pub --reporter expanded`: 3 passed at 360 × 640. FT-01 verifies entry into the empty list. FT-02 and FT-04 cover saving without a photo, reopening, updating and confirming deletion. FT-03 covers required-field feedback and clearing the form.
 - `flutter build web --no-pub`: passed, output in `build/web`.
-- FT-05: live Supabase and camera checks require a configured backend and an Android device.
+- FT-05: hosted Supabase and camera checks were pending at this stage. See the later hosted backend results below.
 - FT-06: served the web build on loopback and checked the empty list, add form, populated list and edit form in a browser at 1280 × 720. Saved ข้าวผัด for กลางวัน with price 120.50 and 2 people and confirmed the list and edit form showed the saved details. The food mark uses emoji artwork and the demo includes a session notice. The 360 × 640 layout was exercised in widget tests.
 - flutter build apk --debug --no-pub: passed. The attached Android device was offline, so on-device launch and camera checks remain open.
 
