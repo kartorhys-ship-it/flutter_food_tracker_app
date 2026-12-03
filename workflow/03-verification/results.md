@@ -15,6 +15,8 @@ For the full set of cases, see the [acceptance criteria](../01-requirements/requ
 
 [GitHub Actions history](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml) shows the tested commit, Flutter version, analyzer result, and widget test output. It runs without Supabase credentials. The hosted check is a separate local integration test.
 
+**First CI baseline:** [Flutter verification run #1](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47138968243) passed on [commit `525b922`](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/525b922127df13a7c12e7b98c99719f2a43d15b2). Open **Analyze and run widget tests** to see the Flutter version, analyzer output, and test log for that commit.
+
 ## TDD results
 
 | Case | Check | Expected result | Observed result | Status |
@@ -55,7 +57,7 @@ flutter test --no-pub --reporter expanded
 Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
 ```
 
-A focused local rerun with `FOOD_TRACKER_HOSTED_CHECK=1` produced:
+A focused local rerun on [commit `9e15b1f`](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/9e15b1f5e505c883bc5ad2c9b40b47ae9f7bfcf5) with `FOOD_TRACKER_HOSTED_CHECK=1` produced:
 
 ```text
 00:00 +0: FT-04 and FT-05 hosted Supabase replaces and removes the photo
