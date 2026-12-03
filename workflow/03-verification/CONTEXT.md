@@ -6,7 +6,7 @@ This page maps the [Assignment 09 acceptance criteria](../01-requirements/requir
 
 | Case | How it was checked | Observed result | Still open |
 | --- | --- | --- | --- |
-| FT-01 · Splash and navigation | At 360 × 640, assert that the Splash contains six image widgets and advances to an empty food list with the **+** button. Open the populated list in a browser. | Widget test passed. Browser preview showed the six illustrations and the add button in both list states. | Android launch on a device. |
+| FT-01 · Splash and navigation | At 360 × 640, assert that the Splash contains six image widgets and advances to an empty food list with the **+** button. Open the populated list in a browser. | Widget test passed. Browser preview showed the six illustrations and the add button in both list states. | — |
 | FT-02 · Add a meal | In the widget test, enter ข้าวผัด, กลางวัน, ฿120.50, two people, and a date. Save without a photo and reopen the row. In the browser, check that the saved date, meal, price, and count appear in the list or edit form. | Add and reopen passed in the widget test. The browser showed the saved list row and its form values. | — |
 | FT-03 · Validation and reset | Attempt to save a blank form, check the food-name error, type a name and select a meal, then tap **ยกเลิก**. | The required-name error appeared. The entered name and error text cleared after cancel. | Manually check individual price and people boundaries, missing date/meal messages, and reset with a selected photo. |
 | FT-04 · Edit and delete | Open the saved row, change its name, save, reopen the updated row, then confirm deletion. | The widget test found the renamed entry and confirmed it disappeared after deletion. | Dismiss the delete prompt and verify the row stays. Repeat update and delete against hosted Supabase. |
@@ -27,7 +27,7 @@ flutter build apk --debug --no-pub
 
 The three [widget tests](../../test/widget_test.dart) use the demo service. They exercise the UI without a Supabase connection. The initial TDD run failed on all three tests because the scaffold lacked the add control and the food-entry flow. The implemented app passed all three, and static analysis reported no issues.
 
-The Web and Android debug APK builds were verified separately. The recorded APK build passed on the host while the attached Android device was offline. There is no Android runtime or camera result yet. The hosted verification used a separate Web build with `--dart-define-from-file=supabase.local.json`. See the [README setup steps](../../README.md#connect-supabase).
+The Web and Android debug APK builds were verified separately. The recorded APK build passed on the host while the attached Android device was offline. The APK was never installed or launched on an Android device. Camera behavior remains unverified. The hosted verification used a separate Web build with `--dart-define-from-file=supabase.local.json`. See the [README setup steps](../../README.md#connect-supabase).
 
 ## Complete the remaining device and Storage checks
 
