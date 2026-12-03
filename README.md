@@ -1,46 +1,58 @@
 # Food Tracker
 
-Assignment 09 for `flutter_food_tracker_app`. Record what you ate, the meal, price in baht, number of people and date. Each entry can include a photo.
+Log meals with their date, price in baht, number of people, and an optional photo. Open any saved entry to edit or delete it.
+
+Assignment 09 · [Figma mockup](https://www.figma.com/design/ctA0yLFaSewWh9QACVrXZj/Project---flutter_food_tracker_app)
 
 ## App preview
 
-Web demo screenshots with a sample meal.
+Web demo · Splash → saved meal → edit form
 
 | Splash | Food list | Edit meal |
 | --- | --- | --- |
 | <img src="docs/screenshots/splash.jpg" width="220" alt="Red Food Tracker Splash with the food logo and six food icons"> | <img src="docs/screenshots/food-list.jpg" width="220" alt="Food Tracker list showing the saved fried rice lunch and add button"> | <img src="docs/screenshots/edit-food.jpg" width="220" alt="Edit form showing the saved meal, price, people count, date, and save and delete actions"> |
 
-## Run the app
+## Try the web demo
 
-Install Flutter and run these commands from the project root.
+The project was verified with **Flutter 3.47.0**. Install Flutter and Chrome, then run these commands from the project root.
 
 ```sh
 flutter pub get
 flutter run -d chrome
 ```
 
-The demo opens without a backend. It keeps entries in memory for the current app session. For Android, start an emulator or connect a phone, then pass its ID from `flutter devices` to `flutter run -d <device-id>`.
+1. After the Splash opens the list, tap **+**.
+2. Enter **ข้าวผัด**, select **กลางวัน**, set the price to **120.50** baht and the number of people to **2**, then pick a date. Tap **บันทึก**.
+3. The list should show **ข้าวผัด** with its date and meal. Tap the row to check the price and people count in the edit form, then try updating or deleting the meal.
 
-### Connect Supabase
+Tap the photo area to choose an optional image. On the Add screen, **ยกเลิก** clears the form. Demo entries are held in memory and clear when you refresh. To keep entries and photos across reloads, use the Supabase setup below.
+
+## Connect Supabase
 
 1. Create an empty Supabase project and enable anonymous sign-ins in Authentication settings.
-2. Run [the migration](supabase/migrations/20261202000000_food_tracker.sql) in the SQL Editor. It creates the entries table, photo bucket and ownership policies.
-3. Copy `supabase.example.json` to `supabase.local.json`. Fill in the project URL and publishable or legacy anon key. Use the `SUPABASE_ANON_KEY` field for either client key. The app does not need the database password.
-4. Run `flutter run -d chrome --dart-define-from-file=supabase.local.json`, or use your Android device ID in place of `chrome`. Include the same flag in builds that need Supabase.
+2. Run the [SQL migration](supabase/migrations/20261202000000_food_tracker.sql) in the SQL Editor to create the entries table, photo bucket, and access policies.
+3. Copy `supabase.example.json` to `supabase.local.json`. Enter your project URL and set `SUPABASE_ANON_KEY` to the publishable or legacy anon key.
+4. Run `flutter run -d chrome --dart-define-from-file=supabase.local.json`. Pass the same configuration flag when building a version that needs Supabase.
 
-Entries belong to the current anonymous session. Clearing site data or uninstalling the app can make old entries inaccessible. The bucket follows the public-read example in the board. Anyone with a photo URL can view that photo.
+Entries belong to the current anonymous session. Clearing browser site data or uninstalling the app can make previous entries inaccessible. Anyone with a photo URL can view that photo.
 
-## Use Food Tracker
+### Run on Android
 
-1. [Run the web demo](#run-the-app). The Splash opens the food list.
-2. Tap **+**, enter **ข้าวผัด**, select **กลางวัน**, enter **120.50** baht and **2** people, then pick a date. Tap **บันทึก**.
-3. Open the saved row to check the values, update the meal, or delete it.
+Start an emulator or connect a phone. Run `flutter devices` to find its ID, then use `flutter run -d <device-id>`. Include `--dart-define-from-file=supabase.local.json` to persist entries in Supabase. The photo control opens the camera on Android.
 
-Photos are optional. Tap the photo area to use the camera on Android or choose a file on web. On the Add screen, **ยกเลิก** clears the form.
+<a name="verify-and-build"></a>
 
-To keep entries and photos after reloading, [connect Supabase](#connect-supabase) before adding the sample meal. Demo mode clears its data on refresh.
+## Verification
 
-## Verify and build
+| Check | Recorded result |
+| --- | --- |
+| Flutter analysis | No issues reported |
+| Widget tests | Four passed, covering Splash, add/edit/delete, cancel, and form validation |
+| Hosted Supabase | The web app saved a meal and photo that were still visible after reload. The opt-in hosted test passed photo replacement and deletion |
+| Web | Build passed and the main flow was exercised in a browser |
+| Android | Debug APK build passed. Launch and camera on a device are pending |
+
+To reproduce the local checks from the project root:
 
 ```sh
 flutter analyze
@@ -49,17 +61,9 @@ flutter build web
 flutter build apk --debug
 ```
 
-| Check | Recorded result |
-| --- | --- |
-| Flutter analysis | No issues reported |
-| Widget tests | Four passed, covering Splash, add/edit/delete, cancel, and form validation |
-| Hosted Supabase | Verified saving and reloading a meal with a photo in the browser. An opt-in test also passed photo replacement and deletion against Supabase Storage |
-| Web | Build passed and the main flow was exercised in a browser |
-| Android | Debug APK build passed. Launch and camera on a device are pending |
-
 ### Run the hosted Supabase test
 
-Configure `supabase.local.json` as above. Use a test project where the anonymous client is allowed to create test records. The test creates one isolated meal and two test images and verifies their cleanup. The default test run skips this check.
+Configure `supabase.local.json` as above. The hosted test creates an isolated meal and two test images and verifies their cleanup. The default test run skips it.
 
 ```powershell
 $env:FOOD_TRACKER_HOSTED_CHECK = '1'
@@ -69,11 +73,11 @@ Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
 
 [Detailed verification results and remaining checks](workflow/03-verification/results.md)
 
-`lib/main.dart` configures the app and splash. `lib/src/` contains the entry model, repository and tracker screens. `supabase/` holds the backend schema and policies.
+<a name="interpretable-context-methodology-icm"></a>
 
-## Interpretable Context Methodology (ICM)
+## Project structure and ICM
 
-Start at the [workflow index](workflow/CONTEXT.md). Read stages 01–03 in order to follow a requirement through implementation and verification. The tree highlights the project files and directories used along that path.
+For Interpretable Context Methodology (ICM), start at the [workflow index](workflow/CONTEXT.md). Read stages 01–03 in order to follow a requirement through implementation and verification. The tree highlights the project files and directories used along that path.
 
 ```text
 flutter_food_tracker_app/
@@ -114,10 +118,7 @@ flutter_food_tracker_app/
 
 For example, follow FT-05 from the [photo-storage requirement](workflow/01-requirements/requirements.md#supabase-data-and-storage), through the [photo replacement logic](lib/src/food_repository.dart), to the [hosted Storage verification](workflow/03-verification/results.md#follow-up-verification).
 
-[Assignment mockup](https://www.figma.com/design/ctA0yLFaSewWh9QACVrXZj/Project---flutter_food_tracker_app)
+## Credits
 
-Food illustration designed by [Smashicons on Flaticon](https://www.flaticon.com/free-icon/burger_1037762).
-
-Splash emoji graphics by [Twitter Twemoji contributors](https://github.com/twitter/twemoji), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-The app loads the credited illustration from Flaticon. For offline use, see [local illustration setup](assets/images/README.md).
+- Food illustration by [Smashicons on Flaticon](https://www.flaticon.com/free-icon/burger_1037762). See the [offline illustration setup](assets/images/README.md) to use a downloaded copy.
+- Splash emoji graphics by [Twitter Twemoji contributors](https://github.com/twitter/twemoji), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
