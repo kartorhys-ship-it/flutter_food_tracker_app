@@ -116,7 +116,55 @@ flutter_food_tracker_app/
 | [02 Implementation](workflow/02-implementation/CONTEXT.md) | How the Flutter screens, entry model, and Supabase repository work together. |
 | [03 Verification](workflow/03-verification/CONTEXT.md) | How each criterion was checked, with commands, observed results, and pending checks in [results.md](workflow/03-verification/results.md). |
 
-For example, follow FT-05 from the [photo-storage requirement](workflow/01-requirements/requirements.md#supabase-data-and-storage), through the [photo replacement logic](lib/src/food_repository.dart), to the [hosted Storage verification](workflow/03-verification/results.md#follow-up-verification).
+### ICM in practice · FT-05 photo replacement
+
+ICM couples a requirement ID with the context needed to implement it and the evidence needed to review it. For this project, an ID such as `FT-05` follows the same behavior across the requirements, code, and verification.
+
+| Step | What to inspect |
+| --- | --- |
+| Define the behavior | FT-05 requires the updated entry to point to its new photo and the old object to be removed. The requirements also specify what deleting the entry does to its photo. [Acceptance criteria](workflow/01-requirements/requirements.md#acceptance-criteria) |
+| Record the implementation decision | Upload the replacement, update the row, then remove the previous object. If cleanup fails after a successful row update, the app reports it. [Implementation context](workflow/02-implementation/CONTEXT.md) · [Repository code](lib/src/food_repository.dart) |
+| Check the evidence | The hosted test compared the saved URL and bucket contents after replacement, then checked that the final row and object were gone after deletion. Camera capture remains a device check. [Verification results](workflow/03-verification/results.md#follow-up-verification) |
+
+## Flutter LEGO Architecture
+
+The app composes small Flutter components with distinct responsibilities. The list passes a `FoodRepository` to the form, so the same UI works with the in-memory demo repository and the live Supabase repository. The form handles input and validation, and the repository handles persistence and photo storage.
+
+```mermaid
+flowchart LR
+    Splash["Splash selects repository"] --> List["TrackerList"]
+    List --> Form["FoodForm"]
+    Form --> Entry["FoodEntry and Meal"]
+    Form --> Repository["FoodRepository"]
+    List --> Repository
+    Repository --> Demo["DemoFoodRepository"]
+    Repository --> Hosted["SupabaseFoodRepository"]
+    Hosted --> Backend["Supabase Postgres and Storage"]
+```
+
+| Showcase | How it works in this app |
+| --- | --- |
+| One form for Add and Edit | The list supplies `original` when an existing row is opened. The form pre-fills that entry and exposes Save Changes and Delete. Opening it from **+** gives the same form blank defaults and an action to clear it. [TrackerList and FoodForm](lib/src/tracker_screens.dart) |
+| Two data sources for the same screens | When configured, the app signs in to Supabase anonymously and supplies the hosted repository. The demo supplies an in-memory repository. Both implement list, save, and delete through `FoodRepository`. Widget tests exercise the demo screens, while the hosted test exercises the real database and bucket. [App setup](lib/main.dart) · [Repository implementations](lib/src/food_repository.dart) |
+| Shared presentation and typed values | `FoodMark` appears on the Splash and list. `FoodEntry` groups the name, meal, price, people count, date, and photo URL. `Meal` carries the four labels written to Supabase. [Shared UI](lib/src/tracker_screens.dart) · [Entry model](lib/src/food_entry.dart) |
+
+## Test-driven development (TDD)
+
+The initial feature tests were written against acceptance criteria FT-01–FT-04 before the tracker flows were implemented. The same suite was run on the scaffold and after implementation. [Red and Green run history](workflow/03-verification/results.md#tdd-results)
+
+| Phase | Example from this project | Observed result |
+| --- | --- | --- |
+| Red | FT-01 expected a list with an **+** control after Splash. FT-02–FT-04 needed the same control to enter the Add flow. | Three widget tests failed on the scaffold because the control and flow were missing. |
+| Green | The same tests exercised navigation, saving a meal, editing and deleting it, and rejecting or clearing incomplete input. | All three passed once the tracker flows were implemented. |
+| Regression check | After the UI updates, the suite was rerun. A later check added coverage for invalid values, the zero-price/one-person boundary, and dismissing a delete prompt. | The current widget suite has four passing tests. The separate opt-in hosted test also passed. |
+
+One example is **FT-03**. The test submits an empty form and expects the required-name message. It then enters a name, selects a meal, and taps **ยกเลิก** to check that the name and error disappear. Run it without a Supabase account. [Widget test source](test/widget_test.dart)
+
+```sh
+flutter test test/widget_test.dart --plain-name FT-03 --reporter expanded
+```
+
+The [hosted test](test/supabase_hosted_test.dart) verifies database and Storage behavior with configured Supabase credentials. See [Verification](#verification) for how to enable it.
 
 ## Credits
 
