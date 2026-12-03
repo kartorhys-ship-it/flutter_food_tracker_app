@@ -2,6 +2,19 @@
 
 The recorded runs used Flutter 3.47.0 and Dart 3.13.0 on Windows. Case IDs link to the [acceptance criteria](../01-requirements/requirements.md#acceptance-criteria). For scope and reproduction steps, see the [verification overview](CONTEXT.md).
 
+## Trace a requirement to evidence
+
+| Case | Requirement | Reproducible check |
+| --- | --- | --- |
+| FT-01 | Splash opens the list with the add control. | [Splash widget test](../../test/widget_test.dart#L37) |
+| FT-02, FT-04 | Create, reopen, edit, dismiss the delete prompt, then confirm deletion. | [Entry lifecycle widget test](../../test/widget_test.dart#L45) |
+| FT-03 | Reject invalid input and clear the Add form. | [Cancel and reset test](../../test/widget_test.dart#L75) · [Boundary test](../../test/widget_test.dart#L90) |
+| FT-04, FT-05 | Replace a photo and delete the row and its remaining photo. | [Hosted Supabase test](../../test/supabase_hosted_test.dart#L13) · [Observed result](#follow-up-verification) |
+
+For the full set of cases, see the [acceptance criteria](../01-requirements/requirements.md#acceptance-criteria).
+
+[GitHub Actions history](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml) shows the tested commit, Flutter version, analyzer result, and widget test output. It runs without Supabase credentials. The hosted check is a separate local integration test.
+
 ## TDD results
 
 | Case | Check | Expected result | Observed result | Status |
@@ -12,6 +25,8 @@ The recorded runs used Flutter 3.47.0 and Dart 3.13.0 on Windows. Case IDs link 
 | FT-03 | Green. Save a blank form, then enter a name and choose a meal before tapping **ยกเลิก**. | Show required-name feedback. Cancel clears the entered name and the error state. | The name error appeared. The entered name and error text cleared after cancel. | Passed |
 
 The original three [widget tests](../../test/widget_test.dart) passed after implementation and again after the UI changes. The follow-up run passed four widget tests and one hosted Supabase test.
+
+The [scaffold commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/25dcd11) is the starting point. The [implementation commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/4cdfeac) contains the tracker flows and their passing tests. The Red result above is the recorded local run. The repository has no separate Red commit containing the new tests on the scaffold.
 
 ## Build and manual verification
 
@@ -38,6 +53,13 @@ The hosted test uses the app's Supabase repository directly. It is skipped by de
 $env:FOOD_TRACKER_HOSTED_CHECK = '1'
 flutter test --no-pub --reporter expanded
 Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
+```
+
+A focused local rerun with `FOOD_TRACKER_HOSTED_CHECK=1` produced:
+
+```text
+00:00 +0: FT-04 and FT-05 hosted Supabase replaces and removes the photo
+00:08 +1: All tests passed!
 ```
 
 ## Checks still open

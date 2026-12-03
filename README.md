@@ -71,7 +71,7 @@ flutter test test/supabase_hosted_test.dart --reporter expanded
 Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
 ```
 
-[Detailed verification results and remaining checks](workflow/03-verification/results.md)
+[Verification evidence, linked tests, and remaining checks](workflow/03-verification/results.md)
 
 <a name="interpretable-context-methodology-icm"></a>
 
