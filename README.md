@@ -57,7 +57,32 @@ Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
 
 `lib/main.dart` configures the app and splash. `lib/src/` contains the entry model, repository and tracker screens. `supabase/` holds the backend schema and policies.
 
-[Assignment mockup](https://www.figma.com/design/ctA0yLFaSewWh9QACVrXZj/Project---flutter_food_tracker_app) · [Project workflow](workflow/CONTEXT.md)
+## Interpretable Context Methodology (ICM)
+
+The [workflow index](workflow/CONTEXT.md) links the assignment requirements, implementation decisions, and verification evidence. Each stage has a `CONTEXT.md` entry point.
+
+```text
+workflow/
+├── CONTEXT.md
+├── 01-requirements/
+│   ├── CONTEXT.md
+│   └── requirements.md
+├── 02-implementation/
+│   └── CONTEXT.md
+└── 03-verification/
+    ├── CONTEXT.md
+    └── results.md
+```
+
+| Stage | What it records |
+| --- | --- |
+| [01 Requirements](workflow/01-requirements/CONTEXT.md) | Screens, form rules, data schema, and acceptance criteria FT-01 through FT-06. |
+| [02 Implementation](workflow/02-implementation/CONTEXT.md) | How the Flutter screens, entry model, and Supabase repository work together. |
+| [03 Verification](workflow/03-verification/CONTEXT.md) | How each criterion was checked, with commands, observed results, and pending checks in [results.md](workflow/03-verification/results.md). |
+
+For example, follow FT-05 from the [photo-storage requirement](workflow/01-requirements/requirements.md#supabase-data-and-storage), through the [photo replacement logic](lib/src/food_repository.dart), to the [hosted Storage verification](workflow/03-verification/results.md#follow-up-verification).
+
+[Assignment mockup](https://www.figma.com/design/ctA0yLFaSewWh9QACVrXZj/Project---flutter_food_tracker_app)
 
 Food illustration designed by [Smashicons on Flaticon](https://www.flaticon.com/free-icon/burger_1037762).
 
