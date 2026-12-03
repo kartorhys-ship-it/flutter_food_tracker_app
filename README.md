@@ -36,62 +36,32 @@ Tap the photo area to choose an optional image. On the Add screen, **ยกเ�
 
 Entries belong to the current anonymous session. Clearing browser site data or uninstalling the app can make previous entries inaccessible. Anyone with a photo URL can view that photo.
 
-### Run on Android
+## Run on Android
 
 Start an emulator or connect a phone. Run `flutter devices` to find its ID, then use `flutter run -d <device-id>`. Include `--dart-define-from-file=supabase.local.json` to persist entries in Supabase. The photo control opens the camera on Android.
 
-<a name="verify-and-build"></a>
+## Flutter LEGO Architecture
 
-## Verification
+The app composes small Flutter components with distinct responsibilities. The list passes a `FoodRepository` to the form, so the same UI works with the in-memory demo repository and the live Supabase repository. The form handles input and validation, and the repository handles persistence and photo storage.
 
-| Check | Recorded result |
+```mermaid
+flowchart LR
+    Splash["Splash selects repository"] --> List["TrackerList"]
+    List --> Form["FoodForm"]
+    Form --> Rules["Pure Dart form rules"]
+    Form --> Entry["FoodEntry and Meal"]
+    Form --> Repository["FoodRepository"]
+    List --> Repository
+    Repository --> Demo["DemoFoodRepository"]
+    Repository --> Hosted["SupabaseFoodRepository"]
+    Hosted --> Backend["Supabase Postgres and Storage"]
+```
+
+| Showcase | How it works in this app |
 | --- | --- |
-| Flutter analysis | No issues reported |
-| Unit tests | Six passed, covering form rules and date formatting |
-| Widget tests | Four passed, covering Splash, add/edit/delete, cancel, and form validation |
-| Hosted Supabase | The web app saved a meal and photo that were still visible after reload. The opt-in hosted test passed photo replacement and deletion |
-| Web | Build passed and the main flow was exercised in a browser |
-| Android | Debug APK build passed. Launch and camera on a device are pending |
-
-### Component verification dashboard
-
-[![Flutter verification on main](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml/badge.svg?branch=main)](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml)
-
-| Component | What the check proves | Source | Tests and evidence |
-| --- | --- | --- | --- |
-| Form rules · FT-03 | Trim a name, accept a finite nonnegative price, and enforce the valid people-count range. | [Pure Dart form rules](lib/src/food_form_rules.dart) | [Boundary unit tests](test/food_form_rules_test.dart) |
-| Meal model · FT-02 | Format dates with zero-padded months and days before saving. | [FoodEntry and date formatting](lib/src/food_entry.dart) | [Date unit test](test/food_form_rules_test.dart) |
-| Food form and list · FT-01–FT-04 | Open the list, save and edit a meal, show validation feedback, clear the form, and confirm or dismiss deletion. | [Flutter screens](lib/src/tracker_screens.dart) | [Widget tests](test/widget_test.dart) |
-| Hosted data and photos · FT-04, FT-05 | Replace a photo and remove the old object. Delete both the row and remaining photo. | [Supabase repository](lib/src/food_repository.dart) | [Opt-in hosted test](test/supabase_hosted_test.dart) · [Recorded result](workflow/03-verification/results.md#follow-up-verification) |
-
-The badge reflects the automated analysis, unit tests, and widget tests. Hosted Supabase runs separately.
-
-### Evidence
-
-- **GitHub Actions** passed static analysis, six unit tests, and four widget tests on [commit `1291cd3`](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/1291cd31d0add2bc42fb68eeff9fe0e7798a20ec). The job log shows the Flutter version and test output. [GitHub Actions run #2](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47141997717)
-- **Hosted Supabase** passed a separate integration test. Replacing a photo removed the old object, and deleting the meal removed the row and its remaining photo. [Recorded hosted test output](workflow/03-verification/results.md#follow-up-verification)
-- **TDD history** links the [scaffold commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/25dcd11) and [implementation commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/4cdfeac). The initial Red failure is documented as a local run. [Recorded Red and Green results](workflow/03-verification/results.md#tdd-results)
-
-To reproduce the local checks from the project root:
-
-```sh
-flutter analyze
-flutter test --reporter expanded
-flutter build web
-flutter build apk --debug
-```
-
-### Run the hosted Supabase test
-
-Configure `supabase.local.json` as above. The hosted test creates an isolated meal and two test images and verifies their cleanup. The default test run skips it.
-
-```powershell
-$env:FOOD_TRACKER_HOSTED_CHECK = '1'
-flutter test test/supabase_hosted_test.dart --reporter expanded
-Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
-```
-
-[Verification evidence, linked tests, and remaining checks](workflow/03-verification/results.md)
+| One form for Add and Edit | The list supplies `original` when an existing row is opened. The form pre-fills that entry and exposes Save Changes and Delete. Opening it from **+** gives the same form blank defaults and an action to clear it. [TrackerList and FoodForm](lib/src/tracker_screens.dart) |
+| Two data sources for the same screens | When configured, the app signs in to Supabase anonymously and supplies the hosted repository. The demo supplies an in-memory repository. Both implement list, save, and delete through `FoodRepository`. Widget tests exercise the demo screens, while the hosted test exercises the real database and bucket. [App setup](lib/main.dart) · [Repository implementations](lib/src/food_repository.dart) |
+| Shared presentation and typed values | `FoodMark` appears on the Splash and list. `FoodEntry` groups the name, meal, price, people count, date, and photo URL. `Meal` carries the four labels written to Supabase. [Shared UI](lib/src/tracker_screens.dart) · [Entry model](lib/src/food_entry.dart) |
 
 <a name="interpretable-context-methodology-icm"></a>
 
@@ -148,29 +118,6 @@ ICM couples a requirement ID with the context needed to implement it and the evi
 | Record the implementation decision | Upload the replacement, update the row, then remove the previous object. If cleanup fails after a successful row update, the app reports it. [Implementation context](workflow/02-implementation/CONTEXT.md) · [Repository code](lib/src/food_repository.dart) |
 | Check the evidence | The hosted test compared the saved URL and bucket contents after replacement, then checked that the final row and object were gone after deletion. Camera capture remains a device check. [Verification results](workflow/03-verification/results.md#follow-up-verification) |
 
-## Flutter LEGO Architecture
-
-The app composes small Flutter components with distinct responsibilities. The list passes a `FoodRepository` to the form, so the same UI works with the in-memory demo repository and the live Supabase repository. The form handles input and validation, and the repository handles persistence and photo storage.
-
-```mermaid
-flowchart LR
-    Splash["Splash selects repository"] --> List["TrackerList"]
-    List --> Form["FoodForm"]
-    Form --> Rules["Pure Dart form rules"]
-    Form --> Entry["FoodEntry and Meal"]
-    Form --> Repository["FoodRepository"]
-    List --> Repository
-    Repository --> Demo["DemoFoodRepository"]
-    Repository --> Hosted["SupabaseFoodRepository"]
-    Hosted --> Backend["Supabase Postgres and Storage"]
-```
-
-| Showcase | How it works in this app |
-| --- | --- |
-| One form for Add and Edit | The list supplies `original` when an existing row is opened. The form pre-fills that entry and exposes Save Changes and Delete. Opening it from **+** gives the same form blank defaults and an action to clear it. [TrackerList and FoodForm](lib/src/tracker_screens.dart) |
-| Two data sources for the same screens | When configured, the app signs in to Supabase anonymously and supplies the hosted repository. The demo supplies an in-memory repository. Both implement list, save, and delete through `FoodRepository`. Widget tests exercise the demo screens, while the hosted test exercises the real database and bucket. [App setup](lib/main.dart) · [Repository implementations](lib/src/food_repository.dart) |
-| Shared presentation and typed values | `FoodMark` appears on the Splash and list. `FoodEntry` groups the name, meal, price, people count, date, and photo URL. `Meal` carries the four labels written to Supabase. [Shared UI](lib/src/tracker_screens.dart) · [Entry model](lib/src/food_entry.dart) |
-
 ## Test-driven development (TDD)
 
 The initial feature tests were written against acceptance criteria FT-01–FT-04 before the tracker flows were implemented. The same suite was run on the scaffold and after implementation. [Red and Green run history](workflow/03-verification/results.md#tdd-results)
@@ -198,6 +145,59 @@ flutter test test/food_form_rules_test.dart --reporter expanded
 ```
 
 [Recorded Red and Green results](workflow/03-verification/results.md#form-rules-red-and-green)
+
+<a name="verify-and-build"></a>
+
+## Verification
+
+| Check | Recorded result |
+| --- | --- |
+| Flutter analysis | No issues reported |
+| Unit tests | Six passed, covering form rules and date formatting |
+| Widget tests | Four passed, covering Splash, add/edit/delete, cancel, and form validation |
+| Hosted Supabase | The web app saved a meal and photo that were still visible after reload. The opt-in hosted test passed photo replacement and deletion |
+| Web | Build passed and the main flow was exercised in a browser |
+| Android | Debug APK build passed. Launch and camera on a device are pending |
+
+### Component verification dashboard
+
+[![Flutter verification on main](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml/badge.svg?branch=main)](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml)
+
+| Component | What the check proves | Source | Tests and evidence |
+| --- | --- | --- | --- |
+| Form rules · FT-03 | Trim a name, accept a finite nonnegative price, and enforce the valid people-count range. | [Pure Dart form rules](lib/src/food_form_rules.dart) | [Boundary unit tests](test/food_form_rules_test.dart) |
+| Meal model · FT-02 | Format dates with zero-padded months and days before saving. | [FoodEntry and date formatting](lib/src/food_entry.dart) | [Date unit test](test/food_form_rules_test.dart) |
+| Food form and list · FT-01–FT-04 | Open the list, save and edit a meal, show validation feedback, clear the form, and confirm or dismiss deletion. | [Flutter screens](lib/src/tracker_screens.dart) | [Widget tests](test/widget_test.dart) |
+| Hosted data and photos · FT-04, FT-05 | Replace a photo and remove the old object. Delete both the row and remaining photo. | [Supabase repository](lib/src/food_repository.dart) | [Opt-in hosted test](test/supabase_hosted_test.dart) · [Recorded result](workflow/03-verification/results.md#follow-up-verification) |
+
+The badge reflects the automated analysis, unit tests, and widget tests. Hosted Supabase runs separately.
+
+### Evidence
+
+- **GitHub Actions** passed static analysis, six unit tests, and four widget tests on [commit `1291cd3`](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/1291cd31d0add2bc42fb68eeff9fe0e7798a20ec). The job log shows the Flutter version and test output. [GitHub Actions run #2](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47141997717)
+- **Hosted Supabase** passed a separate integration test. Replacing a photo removed the old object, and deleting the meal removed the row and its remaining photo. [Recorded hosted test output](workflow/03-verification/results.md#follow-up-verification)
+- **TDD history** links the [scaffold commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/25dcd11) and [implementation commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/4cdfeac). The initial Red failure is documented as a local run. [Recorded Red and Green results](workflow/03-verification/results.md#tdd-results)
+
+To reproduce the local checks from the project root:
+
+```sh
+flutter analyze
+flutter test --reporter expanded
+flutter build web
+flutter build apk --debug
+```
+
+### Run the hosted Supabase test
+
+Configure `supabase.local.json` as above. The hosted test creates an isolated meal and two test images and verifies their cleanup. The default test run skips it.
+
+```powershell
+$env:FOOD_TRACKER_HOSTED_CHECK = '1'
+flutter test test/supabase_hosted_test.dart --reporter expanded
+Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
+```
+
+[Verification evidence, linked tests, and remaining checks](workflow/03-verification/results.md)
 
 ## Credits
 
