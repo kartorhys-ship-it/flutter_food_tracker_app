@@ -45,5 +45,4 @@ Remove-Item Env:FOOD_TRACKER_HOSTED_CHECK
 | Case | How to verify | Expected result | Status |
 | --- | --- | --- | --- |
 | FT-01, FT-06 · Android runtime | Install the APK on an Android device, open it, and navigate through the forms with the keyboard open. | Splash opens the list. Scrolling keeps all form controls reachable. | Pending device check |
-
 | FT-05 · Android camera | Use the camera control on Android and save a test meal with the captured image. | The captured photo appears in the app and uploads to Storage. | Pending device check |
