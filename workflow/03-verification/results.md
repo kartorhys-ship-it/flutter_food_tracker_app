@@ -39,6 +39,8 @@ The focused command was `flutter test --no-pub --reporter expanded test/food_for
 | Red | Add six unit tests and placeholder rule functions. [Reproducible Red commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/3e5b876e7c04cb23b43c3196a90c87db3421a2dd) | Three acceptance tests failed because the placeholders returned null for valid input. Two rejection tests and the existing date-format check passed. |
 | Green | Implement name, price, and people rules. Use the same rules for form validation and saved values. | All six unit tests and four widget tests passed. The hosted Supabase lifecycle test passed separately in the same local test run. |
 
+The refactor passed static analysis, six unit tests, and four widget tests in [GitHub Actions run #2](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/runs/47141997717) on [commit `1291cd3`](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/1291cd31d0add2bc42fb68eeff9fe0e7798a20ec). A local `flutter build web --no-pub --no-wasm-dry-run` also completed successfully.
+
 ## Build and manual verification
 
 | Check | Command or action | Expected result | Observed result | Status |
