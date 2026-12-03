@@ -28,7 +28,16 @@ For the full set of cases, see the [acceptance criteria](../01-requirements/requ
 
 The original three [widget tests](../../test/widget_test.dart) passed after implementation and again after the UI changes. The follow-up run passed four widget tests and one hosted Supabase test.
 
-The [scaffold commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/25dcd11) is the starting point. The [implementation commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/4cdfeac) contains the tracker flows and their passing tests. The Red result above is the recorded local run. The repository has no separate Red commit containing the new tests on the scaffold.
+The [scaffold commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/25dcd11) is the starting point. The [implementation commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/4cdfeac) contains the tracker flows and their passing tests. The Red result above is the recorded local run. The original tracker suite has no separate Red commit on the scaffold. The later form-rule extraction has its own reproducible Red commit.
+
+## Form rules Red and Green
+
+The focused command was `flutter test --no-pub --reporter expanded test/food_form_rules_test.dart`.
+
+| Phase | Tested change | Observed result |
+| --- | --- | --- |
+| Red | Add six unit tests and placeholder rule functions. [Reproducible Red commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/3e5b876e7c04cb23b43c3196a90c87db3421a2dd) | Three acceptance tests failed because the placeholders returned null for valid input. Two rejection tests and the existing date-format check passed. |
+| Green | Implement name, price, and people rules. Use the same rules for form validation and saved values. | All six unit tests and four widget tests passed. The hosted Supabase lifecycle test passed separately in the same local test run. |
 
 ## Build and manual verification
 

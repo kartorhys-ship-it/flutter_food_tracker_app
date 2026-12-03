@@ -5,6 +5,7 @@ import 'package:url_launcher/link.dart';
 import 'package:uuid/uuid.dart';
 
 import 'food_entry.dart';
+import 'food_form_rules.dart';
 import 'food_repository.dart';
 
 const tomato = Color(0xfff44336);
@@ -338,11 +339,11 @@ class _FoodFormState extends State<FoodForm> {
     final original = widget.original;
     final entry = FoodEntry(
       id: original?.id ?? const Uuid().v4(),
-      name: name.text.trim(),
+      name: normalizeFoodName(name.text)!,
       meal: meal!,
       date: date!,
-      price: double.parse(price.text),
-      people: int.parse(people.text),
+      price: parseFoodPrice(price.text)!,
+      people: parseFoodPeople(people.text)!,
       photoUrl: original?.photoUrl,
     );
     await mutate(
@@ -438,8 +439,9 @@ class _FoodFormState extends State<FoodForm> {
                       'กินอะไร',
                       name,
                       'เช่น KFC, Pizza',
-                      validator: (value) =>
-                          value.trim().isEmpty ? 'กรอกชื่ออาหาร' : null,
+                      validator: (value) => normalizeFoodName(value) == null
+                          ? 'กรอกชื่ออาหาร'
+                          : null,
                     ),
                     const Text('กินมื้อไหน'),
                     FormField<Meal>(
@@ -490,26 +492,18 @@ class _FoodFormState extends State<FoodForm> {
                       keyboard: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      validator: (value) {
-                        final number = double.tryParse(value);
-                        return number == null || !number.isFinite || number < 0
-                            ? 'กรอกราคาเป็นตัวเลขตั้งแต่ 0 บาท'
-                            : null;
-                      },
+                      validator: (value) => parseFoodPrice(value) == null
+                          ? 'กรอกราคาเป็นตัวเลขตั้งแต่ 0 บาท'
+                          : null,
                     ),
                     field(
                       'กินกับกี่คน',
                       people,
                       'เช่น 3',
                       keyboard: TextInputType.number,
-                      validator: (value) {
-                        final number = int.tryParse(value);
-                        return number == null ||
-                                number < 1 ||
-                                number > 2147483647
-                            ? 'กรอกจำนวนคนเป็นจำนวนเต็มบวก'
-                            : null;
-                      },
+                      validator: (value) => parseFoodPeople(value) == null
+                          ? 'กรอกจำนวนคนเป็นจำนวนเต็มบวก'
+                          : null,
                     ),
                     const Text('กินไปวันไหน'),
                     FormField<DateTime>(

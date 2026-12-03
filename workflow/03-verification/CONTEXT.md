@@ -25,7 +25,7 @@ flutter build web --no-pub
 flutter build apk --debug --no-pub
 ```
 
-The four [widget tests](../../test/widget_test.dart) use the demo service. They exercise the UI without a Supabase connection. The initial TDD run failed on all three tests because the scaffold lacked the add control and the food-entry flow. The implemented app passed all three, and static analysis reported no issues.
+The six [unit tests](../../test/food_form_rules_test.dart) exercise the extracted form rules and date formatting. The four [widget tests](../../test/widget_test.dart) use the demo service. They exercise the UI without a Supabase connection. The initial TDD run failed on all three tests because the scaffold lacked the add control and the food-entry flow. The implemented app passed all three, and static analysis reported no issues.
 
 The Web and Android debug APK builds were verified separately. The recorded APK build passed on the host while the attached Android device was offline. There is no Android runtime or camera result yet. The hosted verification used a separate Web build with `--dart-define-from-file=supabase.local.json`. See the [README setup steps](../../README.md#connect-supabase).
 

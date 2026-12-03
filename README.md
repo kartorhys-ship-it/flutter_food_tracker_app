@@ -47,10 +47,24 @@ Start an emulator or connect a phone. Run `flutter devices` to find its ID, then
 | Check | Recorded result |
 | --- | --- |
 | Flutter analysis | No issues reported |
+| Unit tests | Six passed, covering form rules and date formatting |
 | Widget tests | Four passed, covering Splash, add/edit/delete, cancel, and form validation |
 | Hosted Supabase | The web app saved a meal and photo that were still visible after reload. The opt-in hosted test passed photo replacement and deletion |
 | Web | Build passed and the main flow was exercised in a browser |
 | Android | Debug APK build passed. Launch and camera on a device are pending |
+
+### Component verification dashboard
+
+[![Flutter verification on main](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml/badge.svg?branch=main)](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/actions/workflows/flutter-verification.yml)
+
+| Component | What the check proves | Source | Tests and evidence |
+| --- | --- | --- | --- |
+| Form rules · FT-03 | Trim a name, accept a finite nonnegative price, and enforce the valid people-count range. | [Pure Dart form rules](lib/src/food_form_rules.dart) | [Boundary unit tests](test/food_form_rules_test.dart) |
+| Meal model · FT-02 | Format dates with zero-padded months and days before saving. | [FoodEntry and date formatting](lib/src/food_entry.dart) | [Date unit test](test/food_form_rules_test.dart) |
+| Food form and list · FT-01–FT-04 | Open the list, save and edit a meal, show validation feedback, clear the form, and confirm or dismiss deletion. | [Flutter screens](lib/src/tracker_screens.dart) | [Widget tests](test/widget_test.dart) |
+| Hosted data and photos · FT-04, FT-05 | Replace a photo and remove the old object. Delete both the row and remaining photo. | [Supabase repository](lib/src/food_repository.dart) | [Opt-in hosted test](test/supabase_hosted_test.dart) · [Recorded result](workflow/03-verification/results.md#follow-up-verification) |
+
+The badge reflects the automated analysis, unit tests, and widget tests. Hosted Supabase runs separately.
 
 ### Evidence
 
@@ -102,11 +116,13 @@ flutter_food_tracker_app/
 │   ├── main.dart
 │   └── src/
 │       ├── food_entry.dart
+│       ├── food_form_rules.dart
 │       ├── food_repository.dart
 │       └── tracker_screens.dart
 ├── supabase/
 │   └── migrations/
 ├── test/
+│   ├── food_form_rules_test.dart
 │   ├── widget_test.dart
 │   └── supabase_hosted_test.dart
 ├── assets/
@@ -140,6 +156,7 @@ The app composes small Flutter components with distinct responsibilities. The li
 flowchart LR
     Splash["Splash selects repository"] --> List["TrackerList"]
     List --> Form["FoodForm"]
+    Form --> Rules["Pure Dart form rules"]
     Form --> Entry["FoodEntry and Meal"]
     Form --> Repository["FoodRepository"]
     List --> Repository
@@ -171,6 +188,16 @@ flutter test test/widget_test.dart --plain-name FT-03 --reporter expanded
 ```
 
 The [hosted test](test/supabase_hosted_test.dart) verifies database and Storage behavior with configured Supabase credentials. See [Verification](#verification) for how to enable it.
+
+### Form rules Red → Green
+
+The [Red commit](https://github.com/kartorhys-ship-it/flutter_food_tracker_app/commit/3e5b876e7c04cb23b43c3196a90c87db3421a2dd) contains the new tests and placeholder functions. Three failed because valid names, prices, and people counts returned null. The existing date formatter and the two rejection tests passed at that stage. After implementing the rules and connecting them to the form, all six targeted unit tests passed.
+
+```sh
+flutter test test/food_form_rules_test.dart --reporter expanded
+```
+
+[Recorded Red and Green results](workflow/03-verification/results.md#form-rules-red-and-green)
 
 ## Credits
 
