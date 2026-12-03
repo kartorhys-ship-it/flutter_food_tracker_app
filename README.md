@@ -220,5 +220,5 @@ dart compile js -O2 --no-source-maps tool/food_rules_browser.dart -o docs/dashbo
 
 ## Credits
 
-- Food illustration by [Smashicons on Flaticon](https://www.flaticon.com/free-icon/burger_1037762). See the [offline illustration setup](assets/images/README.md) to use a downloaded copy.
+- Food illustration by [Smashicons on Flaticon](https://www.flaticon.com/free-icon/burger_1037762). The original PNG is kept out of the public repository because the license restricts standalone redistribution. The app loads the credited illustration from Flaticon. For offline use, see the [local asset setup](assets/images/README.md). [Flaticon license](https://www.flaticon.com/license/license.pdf)
 - Splash emoji graphics by [Twitter Twemoji contributors](https://github.com/twitter/twemoji), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
