@@ -65,6 +65,9 @@ void main() {
     await tapText(tester, 'บันทึกแก้ไข');
     await tapText(tester, 'กิน ข้าวไก่');
     await tapText(tester, 'ลบข้อมูล');
+    await tapText(tester, 'ยกเลิก');
+    expect(find.text('Food Tracker (แก้ไข/ลบ)'), findsOneWidget);
+    await tapText(tester, 'ลบข้อมูล');
     await tapText(tester, 'ลบ');
     expect(find.text('กิน ข้าวไก่'), findsNothing);
   });
@@ -83,5 +86,41 @@ void main() {
     await tapText(tester, 'ยกเลิก');
     expect(find.text('Pizza'), findsNothing);
     expect(find.text('กรอกชื่ออาหาร'), findsNothing);
+  });
+  testWidgets('FT-03 rejects invalid boundaries and accepts zero price', (
+    tester,
+  ) async {
+    await openList(tester);
+    await tester.tap(find.byTooltip('เพิ่มรายการ'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'ทดสอบฟอร์ม');
+    await tester.enterText(fields.at(1), '-1');
+    await tester.enterText(fields.at(2), '1.5');
+    await tapText(tester, 'บันทึก');
+
+    expect(find.text('เลือกมื้ออาหาร'), findsOneWidget);
+    expect(find.text('เลือกวันที่'), findsOneWidget);
+    expect(find.text('กรอกราคาเป็นตัวเลขตั้งแต่ 0 บาท'), findsOneWidget);
+    expect(find.text('กรอกจำนวนคนเป็นจำนวนเต็มบวก'), findsOneWidget);
+    expect(find.text('Food Tracker (เพิ่ม)'), findsOneWidget);
+
+    await tester.enterText(fields.at(1), 'abc');
+    await tapText(tester, 'บันทึก');
+    expect(find.text('กรอกราคาเป็นตัวเลขตั้งแต่ 0 บาท'), findsOneWidget);
+
+    await tester.enterText(fields.at(1), '0');
+    await tester.enterText(fields.at(2), '1');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tapText(tester, 'กลางวัน');
+    final calendar = find.byTooltip('เลือกวันที่');
+    await tester.ensureVisible(calendar);
+    await tester.tap(calendar);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'OK');
+    await tapText(tester, 'บันทึก');
+    await tapText(tester, 'กิน ทดสอบฟอร์ม');
+    expect(find.text('0.0'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
   });
 }
